@@ -1,4 +1,4 @@
-messages-version: 4
+messages-version: 5
 
 # 發放
 reward:
@@ -41,6 +41,12 @@ command:
   status-player-world: "{prefix}&7所在世界：&f{world}"
   status-player-afk: "{prefix}&7掛機狀態：{afk} &7(閒置 &e{idle}&7 / 門檻 &e{threshold}&7)"
   status-player-afk-disabled: "{prefix}&7掛機狀態：&7已停用掛機判定"
+  # 行為偵測（只有管理員查詢他人時會看到數值）
+  status-player-pattern: "{prefix}&7行為偵測：重複經過 &e{revisit}% &7被動移動 &e{passive}% &7動作種類 &e{kinds}&7（{actions} 次）規律度 &e{regularity} &7→ {result}"
+  status-player-pattern-collecting: "{prefix}&7行為偵測：資料收集中（上線時間還不夠）"
+  status-pattern-ok: "&a正常"
+  status-pattern-suspicious: "&e位置可疑，但動作正常"
+  status-pattern-afk: "&c判定為機關掛機"
   status-player-times: "{prefix}&7今天已領：&e{count} &7次"
   status-player-times-limit: "{prefix}&7今天已領：&e{count} &7/ {limit} 次"
   status-player-eligible: "{prefix}&7下次發放資格：{eligible}"

@@ -166,12 +166,30 @@ public final class OrwCommand implements TabExecutor {
                     "world", target.getWorld().getName()));
 
             long idle = plugin.afk().idleMillis(targetId, now);
-            boolean isAfk = cfg.afkEnabled && idle >= cfg.afkMillis;
+            boolean patternAfk = plugin.afk().patternAfk(targetId, now);
+            boolean isAfk = cfg.afkEnabled && (idle >= cfg.afkMillis || patternAfk);
             if (cfg.afkEnabled) {
                 sender.sendMessage(m.get("command.status-player-afk",
                         "afk", isAfk ? Messages.color("&c掛機中") : Messages.color("&a活躍中"),
                         "idle", plugin.formatDuration(idle),
                         "threshold", plugin.formatDuration(cfg.afkMillis)));
+                // 數值只給管理員看（避免掛機的人用來調整機關）
+                if (cfg.patternEnabled && (!(sender instanceof Player) || sender.hasPermission("onlinereward.status.others")
+                        || sender.hasPermission("onlinereward.admin"))) {
+                    clre20.onlineReward.listener.PatternDetector.Result r = plugin.afk().pattern(targetId, now);
+                    if (!r.enough()) {
+                        sender.sendMessage(m.get("command.status-player-pattern-collecting"));
+                    } else {
+                        String result = r.afk() ? m.get("command.status-pattern-afk")
+                                : r.suspicious() ? m.get("command.status-pattern-suspicious")
+                                : m.get("command.status-pattern-ok");
+                        sender.sendMessage(m.get("command.status-player-pattern",
+                                "revisit", Math.round(r.revisit() * 100), "passive", Math.round(r.passive() * 100),
+                                "kinds", r.kinds(), "actions", r.actions(),
+                                "regularity", Double.isNaN(r.cv()) ? "-" : String.format(java.util.Locale.ROOT, "%.2f", r.cv()),
+                                "result", result));
+                    }
+                }
             } else {
                 sender.sendMessage(m.get("command.status-player-afk-disabled"));
             }

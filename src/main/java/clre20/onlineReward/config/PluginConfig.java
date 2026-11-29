@@ -31,6 +31,10 @@ public final class PluginConfig {
     public final boolean afkCountLooking;
     public final boolean afkCountChat;
     public final boolean afkCountCommands;
+    /** 行為偵測（afk.pattern-detection）。 */
+    public final boolean patternEnabled;
+    public final int patternCellSize;
+    private final clre20.onlineReward.listener.PatternDetector.Settings patternSettings;
     public final boolean checkOnStartup;
     public final boolean notifyOnJoin;
 
@@ -91,6 +95,13 @@ public final class PluginConfig {
         afkCountLooking = c.getBoolean("afk.count-looking", false);
         afkCountChat = c.getBoolean("afk.count-chat", true);
         afkCountCommands = c.getBoolean("afk.count-commands", false);
+        patternEnabled = c.getBoolean("afk.pattern-detection.enabled", true);
+        patternCellSize = (int) clamp(c.getLong("afk.pattern-detection.cell-size", 3), 1, 16);
+        patternSettings = new clre20.onlineReward.listener.PatternDetector.Settings(
+                clamp(finite(c.getDouble("afk.pattern-detection.revisit-ratio", 0.8), 0.8), 0.1, 1.0),
+                clamp(finite(c.getDouble("afk.pattern-detection.passive-ratio", 0.8), 0.8), 0.1, 1.0),
+                (int) clamp(c.getLong("afk.pattern-detection.min-kinds", 2), 0, 20),
+                clamp(finite(c.getDouble("afk.pattern-detection.regularity", 0.15), 0.15), 0.0, 1.0));
 
         checkOnStartup = c.getBoolean("update-checker.check-on-startup", true);
         notifyOnJoin = c.getBoolean("update-checker.notify-on-join", true);
@@ -99,6 +110,10 @@ public final class PluginConfig {
     /** 有東西可發（金額大於 0 或有指令；物品另外由 ItemRewards 判斷）。 */
     public boolean hasReward() {
         return amount > 0 || !commands.isEmpty();
+    }
+
+    public clre20.onlineReward.listener.PatternDetector.Settings patternSettings() {
+        return patternSettings;
     }
 
     public boolean worldDisabled(String worldName) {
