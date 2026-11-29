@@ -279,19 +279,27 @@ public final class OrwCommand implements TabExecutor {
                         return;
                     }
                 }
-                try {
-                    if (!items.save(name, copy)) {
-                        sender.sendMessage(m.get("command.item-invalid-name"));
-                        return;
+                // 序列化在主執行緒（讀物品資料），寫檔在 I/O 執行緒，完成後回主執行緒重載
+                String yaml = items.serialize(copy);
+                plugin.io().execute(() -> {
+                    boolean ok;
+                    try {
+                        ok = items.write(name, yaml);
+                    } catch (java.io.IOException e) {
+                        plugin.getLogger().warning("items/" + name + ".yml: " + e.getMessage());
+                        ok = false;
                     }
-                } catch (java.io.IOException e) {
-                    plugin.getLogger().warning("items/" + name + ".yml: " + e.getMessage());
-                    sender.sendMessage(m.get("command.item-save-failed"));
-                    return;
-                }
-                plugin.reload();
-                sender.sendMessage(m.get("command.item-added", "name", name,
-                        "item", copy.getType().getKey().getKey(), "amount", copy.getAmount()));
+                    boolean saved = ok;
+                    org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (!saved) {
+                            sender.sendMessage(m.get("command.item-save-failed"));
+                            return;
+                        }
+                        plugin.reload();
+                        sender.sendMessage(m.get("command.item-added", "name", name,
+                                "item", copy.getType().getKey().getKey(), "amount", copy.getAmount()));
+                    });
+                });
             }
             case "remove" -> {
                 if (args.length != 3) {
@@ -299,20 +307,28 @@ public final class OrwCommand implements TabExecutor {
                     return;
                 }
                 ItemRewards.Entry e = items.find(args[2]);
-                boolean removed;
-                try {
-                    removed = e != null && items.remove(e.name());
-                } catch (java.io.IOException ex) {
-                    plugin.getLogger().warning("items/" + args[2] + ".yml: " + ex.getMessage());
-                    sender.sendMessage(m.get("command.item-save-failed"));
-                    return;
-                }
-                if (!removed) {
+                if (e == null) {
                     sender.sendMessage(m.get("command.item-not-found", "name", args[2]));
                     return;
                 }
-                plugin.reload();
-                sender.sendMessage(m.get("command.item-removed", "name", e.name()));
+                plugin.io().execute(() -> {
+                    boolean removed;
+                    try {
+                        removed = items.remove(e.name());
+                    } catch (java.io.IOException ex) {
+                        plugin.getLogger().warning("items/" + e.name() + ".yml: " + ex.getMessage());
+                        removed = false;
+                    }
+                    boolean ok = removed;
+                    org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (!ok) {
+                            sender.sendMessage(m.get("command.item-not-found", "name", e.name()));
+                            return;
+                        }
+                        plugin.reload();
+                        sender.sendMessage(m.get("command.item-removed", "name", e.name()));
+                    });
+                });
             }
             case "give" -> {
                 if (args.length < 3 || args.length > 4) {

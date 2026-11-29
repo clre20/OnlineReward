@@ -64,7 +64,9 @@ public final class UpdateNotifier implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent e) {
-        if (!plugin.config().notifyOnJoin || !e.getPlayer().hasPermission("onlinereward.version")) {
+        // 有 HttpHub 時由 HttpHub 統一提醒（避免重複提醒與重複查詢）
+        if (!plugin.config().notifyOnJoin || !e.getPlayer().hasPermission("onlinereward.version")
+                || Bukkit.getPluginManager().isPluginEnabled("HttpHub")) {
             return;
         }
         UUID id = e.getPlayer().getUniqueId();

@@ -31,6 +31,8 @@ public final class PluginConfig {
     public final boolean afkCountLooking;
     public final boolean afkCountChat;
     public final boolean afkCountCommands;
+    /** 掛機沒領到時是否提示玩家。 */
+    public final boolean afkNotify;
     /** 行為偵測（afk.pattern-detection）。 */
     public final boolean patternEnabled;
     public final int patternCellSize;
@@ -95,6 +97,7 @@ public final class PluginConfig {
         afkCountLooking = c.getBoolean("afk.count-looking", false);
         afkCountChat = c.getBoolean("afk.count-chat", true);
         afkCountCommands = c.getBoolean("afk.count-commands", false);
+        afkNotify = c.getBoolean("afk.notify-player", true);
         patternEnabled = c.getBoolean("afk.pattern-detection.enabled", true);
         patternCellSize = (int) clamp(c.getLong("afk.pattern-detection.cell-size", 3), 1, 16);
         patternSettings = new clre20.onlineReward.listener.PatternDetector.Settings(

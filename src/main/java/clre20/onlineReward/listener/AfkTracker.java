@@ -11,7 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.AsyncPlayerChatEvent;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerEvent;
@@ -300,14 +300,15 @@ public final class AfkTracker implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onChat(AsyncPlayerChatEvent e) {
+    public void onChat(AsyncChatEvent e) {
         if (plugin.config().afkCountChat) {
             long now = System.currentTimeMillis();
             UUID id = e.getPlayer().getUniqueId();
             touch(id, now);
             // 非同步事件：不讀玩家狀態；同一句話重複說算同一種
             if (patternOn()) {
-                pattern.action(id, ("chat:" + e.getMessage()).hashCode(), false, now);
+                pattern.action(id, ("chat:" + net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+                        .plainText().serialize(e.message())).hashCode(), false, now);
             }
         }
     }

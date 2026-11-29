@@ -41,7 +41,15 @@ public final class OnlineReward extends JavaPlugin {
         io = Executors.newSingleThreadExecutor(named("OnlineReward-IO"));
         network = Executors.newSingleThreadExecutor(named("OnlineReward-Update"));
 
-        store = new DailyStore(new File(getDataFolder(), "data.yml"), getLogger());
+        File daily = new File(getDataFolder(), "data/daily.yml");
+        File legacy = new File(getDataFolder(), "data.yml");
+        if (legacy.isFile() && !daily.exists()) {
+            daily.getParentFile().mkdirs();
+            if (!legacy.renameTo(daily)) {
+                getLogger().warning("Cannot move data.yml to data/daily.yml");
+            }
+        }
+        store = new DailyStore(daily.exists() || !legacy.isFile() ? daily : legacy, getLogger());
         store.load();
 
         afk = new AfkTracker(this);

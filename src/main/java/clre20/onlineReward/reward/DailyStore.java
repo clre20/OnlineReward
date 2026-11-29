@@ -26,7 +26,7 @@ public final class DailyStore {
     private final Logger logger;
     private final Map<UUID, Integer> today = new HashMap<>();
     private LocalDate date = LocalDate.now();
-    private boolean dirty;
+    private volatile boolean dirty;
 
     public DailyStore(File file, Logger logger) {
         this.file = file;
@@ -140,8 +140,9 @@ public final class DailyStore {
                 Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            logger.warning("Cannot save data.yml: " + e.getMessage());
-            // 保留髒標記之外的資料在記憶體；下次發放會再寫
+            logger.warning("Cannot save " + file.getName() + ": " + e.getMessage());
+            // 寫入失敗：重新標記為髒資料，下次存檔時再寫
+            dirty = true;
         }
     }
 }

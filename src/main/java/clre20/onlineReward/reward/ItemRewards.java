@@ -209,19 +209,24 @@ public final class ItemRewards {
         return p.startsWith(dir) ? p : null;
     }
 
-    /** 存成 items/&lt;名稱&gt;.yml（已存在時覆蓋）。 */
-    public boolean save(String name, ItemStack item) throws IOException {
-        Path p = fileOf(name);
-        if (p == null) {
-            return false;
-        }
-        Files.createDirectories(p.getParent());
+    /** 物品轉成檔案內容（主執行緒）。 */
+    public String serialize(ItemStack item) {
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of("OnlineReward 物品獎勵：每次發放都會給這個物品。",
                 "amount 可改數量；刪掉這個檔案或用 /orw item remove 移除。"));
         y.set("item", item.asQuantity(Math.min(item.getAmount(), item.getMaxStackSize())));
         y.set("amount", item.getAmount());
-        YamlFiles.writeAtomic(p.toFile(), y.saveToString());
+        return y.saveToString();
+    }
+
+    /** 寫成 items/&lt;名稱&gt;.yml（已存在時覆蓋；可在 I/O 執行緒呼叫）。 */
+    public boolean write(String name, String content) throws IOException {
+        Path p = fileOf(name);
+        if (p == null) {
+            return false;
+        }
+        Files.createDirectories(p.getParent());
+        YamlFiles.writeAtomic(p.toFile(), content);
         return true;
     }
 

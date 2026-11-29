@@ -38,6 +38,8 @@ afk:
   count-chat: true
   # 打指令算不算在玩
   count-commands: false
+  # 掛機沒領到獎勵時是否提示玩家（messages.yml 的 reward.afk）
+  notify-player: true
   # 行為偵測：抓「機關＋連點器」掛機（例如水流轉圈、氣泡柱＋虛空送回的循環，再隔一段時間點一下）
   # 下面兩組條件同時成立，這段時間（afk.minutes）的動作就不算在玩：
   #   位置可疑：重複經過比例 >= revisit-ratio，或被動移動比例 >= passive-ratio（且重複經過比例至少 0.5，直線游泳、坐船趕路不算）

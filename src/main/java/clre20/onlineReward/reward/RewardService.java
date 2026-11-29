@@ -129,7 +129,9 @@ public final class RewardService {
             }
             UUID id = player.getUniqueId();
             if (cfg.afkEnabled && (afk.idleMillis(id, now) >= cfg.afkMillis || afk.patternAfk(id, now))) {
-                player.sendMessage(msg.get("reward.afk"));
+                if (cfg.afkNotify) {
+                    player.sendMessage(msg.get("reward.afk"));
+                }
                 continue;
             }
             int already = cfg.dailyMaxTimes > 0 ? store.get(id) : 0;
