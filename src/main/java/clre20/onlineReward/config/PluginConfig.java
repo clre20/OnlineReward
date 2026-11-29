@@ -20,6 +20,8 @@ public final class PluginConfig {
     /** 每次發放以後台身分執行的指令（已去掉開頭的 /）。 */
     public final List<String> commands;
     public final int commandsPerTick;
+    /** reward.items 的原文（/give 格式），由 ItemRewards 解析。 */
+    public final List<String> items;
     /** 每人每日最多領幾次，0 = 不限。 */
     public final int dailyMaxTimes;
     public final Set<String> disabledWorlds;
@@ -62,6 +64,13 @@ public final class PluginConfig {
         }
         commands = List.copyOf(cmds);
         commandsPerTick = (int) clamp(c.getLong("reward.commands-per-tick", 20), 1, 200);
+        List<String> itemList = new ArrayList<>();
+        for (String raw : c.getStringList("reward.items")) {
+            if (raw != null && !raw.isBlank()) {
+                itemList.add(raw.strip());
+            }
+        }
+        items = List.copyOf(itemList);
         dailyMaxTimes = (int) clamp(c.getLong("reward.daily-max-times", 0), 0, 100_000);
 
         Set<String> worlds = new HashSet<>();
@@ -87,7 +96,7 @@ public final class PluginConfig {
         notifyOnJoin = c.getBoolean("update-checker.notify-on-join", true);
     }
 
-    /** 有東西可發（金額大於 0 或有指令）。 */
+    /** 有東西可發（金額大於 0 或有指令；物品另外由 ItemRewards 判斷）。 */
     public boolean hasReward() {
         return amount > 0 || !commands.isEmpty();
     }

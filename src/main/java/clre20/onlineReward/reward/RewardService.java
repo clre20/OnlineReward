@@ -100,7 +100,8 @@ public final class RewardService {
     private void payout(long now) {
         PluginConfig cfg = plugin.config();
         Messages msg = plugin.messages();
-        if (!cfg.hasReward()) {
+        ItemRewards items = plugin.items();
+        if (!cfg.hasReward() && !items.any()) {
             return;
         }
         boolean giveMoney = cfg.amount > 0;
@@ -113,7 +114,7 @@ public final class RewardService {
         } else if (giveMoney) {
             economyMissingLogged = false;
         }
-        if (!giveMoney && cfg.commands.isEmpty()) {
+        if (!giveMoney && cfg.commands.isEmpty() && !items.any()) {
             return;
         }
 
@@ -147,7 +148,11 @@ public final class RewardService {
                 }
             }
             boolean commandsQueued = enqueue(player, cfg);
-            if (!moneyGiven && !commandsQueued) {
+            boolean itemsGiven = items.any();
+            if (itemsGiven) {
+                items.giveAll(player);
+            }
+            if (!moneyGiven && !commandsQueued && !itemsGiven) {
                 continue;
             }
 

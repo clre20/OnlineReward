@@ -1,4 +1,4 @@
-messages-version: 3
+messages-version: 4
 
 # 發放
 reward:
@@ -18,6 +18,20 @@ command:
   help-status: "&f/{label} status [玩家] &7- 下次發放時間與玩家狀態"
   help-version: "&f/{label} version &7- 檢查更新"
   help-reload: "&f/{label} reload &7- 重新載入設定"
+  help-item: "&f/{label} item <add|remove|list|give> &7- 管理物品獎勵（add 用手上的物品）"
+  item-usage: "{prefix}&c用法：&f/{label} item add <名稱> [數量] &7| &fremove <名稱> &7| &flist &7| &fgive <名稱> [玩家]"
+  item-player-only: "{prefix}&c這個指令只能在遊戲內使用"
+  item-hand-empty: "{prefix}&c請把要當獎勵的物品拿在主手"
+  item-invalid-name: "{prefix}&c名稱只能用文字、數字、_、-，可用 / 分資料夾（例如 vip/劍），每段最多 32 字"
+  item-added: "{prefix}&a已加入物品獎勵 &e{name}&a（{item} x{amount}），每次發放都會給"
+  item-removed: "{prefix}&a已移除物品獎勵 &e{name}"
+  item-not-found: "{prefix}&c找不到物品獎勵 &e{name}"
+  item-save-failed: "{prefix}&c儲存失敗，請看後台"
+  item-list-header: "{prefix}&7物品獎勵（{count}）："
+  item-list-entry: "&8- &e{name} &7{item} x{amount}"
+  item-list-config: "&8- &7(config) &f{item} x{amount}"
+  item-list-empty: "{prefix}&7目前沒有物品獎勵"
+  item-given: "{prefix}&a已把 &e{name} &a給 &e{player}"
   status-next: "{prefix}&7下次發放：&e{time}&7後（每 {interval} 一次）"
   status-times: "{prefix}&7今天已領：&e{count} &7次"          # 沒有上限時
   status-times-limit: "{prefix}&7今天已領：&e{count} &7/ {limit} 次"
@@ -54,8 +68,9 @@ update:
 
 # 後台
 console:
-  started: "已啟用：每 {interval} 發 {amount}，另外執行 {commands} 條指令"
-  no-reward: "金額是 0 也沒有設定指令，不會發放任何獎勵"
+  started: "已啟用：每 {interval} 發 {amount}，另外執行 {commands} 條指令、給 {items} 種物品"
+  item-invalid: "物品獎勵讀取失敗，已略過：{item}"
+  no-reward: "金額是 0、沒有指令也沒有物品，不會發放任何獎勵"
   economy-missing: "找不到經濟插件，這次不發錢（指令獎勵照常）。請安裝 Vault 與 TheosisEconomy 等經濟插件，或把 reward.amount 設成 0"
   afk-input: "掛機判定：以按鍵與背包操作判斷，被水流沖、墜落不算在玩"
   afk-fallback: "掛機判定：這個伺服器版本沒有按鍵事件，改用「站在地上自己移動」判斷"

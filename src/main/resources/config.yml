@@ -1,4 +1,4 @@
-config-version: 2
+config-version: 3
 prefix: "&8[&a在線獎勵&8] &r"
 
 reward:
@@ -11,6 +11,12 @@ reward:
   # 例：多給 1 個鐵錠 → - "minecraft:give {player} minecraft:iron_ingot 1"
   # 例：只給 1 個鑽石不給錢 → amount 設 0，這裡寫 - "minecraft:give {player} minecraft:diamond 1"
   commands: []
+  # 每次發放時給的物品（保留完整 NBT／元件），寫法同 /give：物品［元件］［數量］
+  # 例：- "diamond 2"
+  # 例：- "diamond_sword[enchantments={sharpness:5},custom_name='\"在線之劍\"'] 1"
+  # 也可以手拿物品輸入 /orw item add <名稱>，會存到 items/ 資料夾（可建子資料夾分類，例如 vip/劍）
+  # 背包放不下的會掉在玩家腳下，只有他自己撿得起來
+  items: []
   # 每 tick 最多執行幾條獎勵指令；人多時分散到幾個 tick 執行
   commands-per-tick: 20
   # 每人每日最多領幾次（0 = 不限）

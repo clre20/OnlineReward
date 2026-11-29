@@ -32,6 +32,9 @@ permissions:
   onlinereward.reload:
     description: /orw reload
     default: op
+  onlinereward.item:
+    description: /orw item 管理物品獎勵
+    default: op
   onlinereward.admin:
     description: 所有 OnlineReward 權限
     default: op
@@ -42,3 +45,4 @@ permissions:
       onlinereward.receive: true
       onlinereward.version: true
       onlinereward.reload: true
+      onlinereward.item: true

@@ -3,22 +3,25 @@ package clre20.onlineReward.command;
 import clre20.onlineReward.OnlineReward;
 import clre20.onlineReward.config.Messages;
 import clre20.onlineReward.config.PluginConfig;
+import clre20.onlineReward.reward.ItemRewards;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** /onlinereward（/orw）：help、status、version、reload。不帶參數＝help。 */
+/** /onlinereward（/orw）：help、status、item、version、reload。不帶參數＝help。 */
 public final class OrwCommand implements TabExecutor {
 
-    private static final String[] SUBS = {"help", "status", "version", "reload"};
+    private static final String[] SUBS = {"help", "status", "item", "version", "reload"};
+    private static final List<String> ITEM_ACTIONS = List.of("add", "remove", "list", "give");
 
     private final OnlineReward plugin;
 
@@ -54,6 +57,12 @@ public final class OrwCommand implements TabExecutor {
                 } else {
                     status(sender);
                 }
+            }
+            case "item" -> {
+                if (!check(sender, "item")) {
+                    return true;
+                }
+                item(sender, args, safeLabel);
             }
             case "version" -> {
                 if (!check(sender, "version")) {
@@ -205,6 +214,111 @@ public final class OrwCommand implements TabExecutor {
                 "interval", plugin.formatDuration(cfg.intervalMillis)));
     }
 
+    /** /orw item add &lt;名稱&gt; [數量] | remove &lt;名稱&gt; | list | give &lt;名稱&gt; [玩家]。 */
+    private void item(CommandSender sender, String[] args, String label) {
+        Messages m = plugin.messages();
+        ItemRewards items = plugin.items();
+        String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "list";
+        switch (action) {
+            case "list" -> {
+                if (!items.any()) {
+                    sender.sendMessage(m.get("command.item-list-empty"));
+                    return;
+                }
+                sender.sendMessage(m.get("command.item-list-header", "count", items.size()));
+                for (ItemRewards.Entry e : items.entries()) {
+                    String type = e.item().getType().getKey().getKey();
+                    sender.sendMessage(e.name() == null
+                            ? m.get("command.item-list-config", "item", type, "amount", e.item().getAmount())
+                            : m.get("command.item-list-entry", "name", e.name(), "item", type, "amount", e.item().getAmount()));
+                }
+            }
+            case "add" -> {
+                if (!(sender instanceof Player player)) {
+                    sender.sendMessage(m.get("command.item-player-only"));
+                    return;
+                }
+                if (args.length < 3 || args.length > 4) {
+                    sender.sendMessage(m.get("command.item-usage", "label", label));
+                    return;
+                }
+                String name = args[2];
+                if (!ItemRewards.validName(name)) {
+                    sender.sendMessage(m.get("command.item-invalid-name"));
+                    return;
+                }
+                ItemStack hand = player.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) {
+                    sender.sendMessage(m.get("command.item-hand-empty"));
+                    return;
+                }
+                ItemStack copy = hand.clone();
+                if (args.length == 4) {
+                    try {
+                        copy.setAmount(Math.max(1, Math.min(2304, Integer.parseInt(args[3]))));
+                    } catch (NumberFormatException e) {
+                        sender.sendMessage(m.get("command.item-usage", "label", label));
+                        return;
+                    }
+                }
+                try {
+                    if (!items.save(name, copy)) {
+                        sender.sendMessage(m.get("command.item-invalid-name"));
+                        return;
+                    }
+                } catch (java.io.IOException e) {
+                    plugin.getLogger().warning("items/" + name + ".yml: " + e.getMessage());
+                    sender.sendMessage(m.get("command.item-save-failed"));
+                    return;
+                }
+                plugin.reload();
+                sender.sendMessage(m.get("command.item-added", "name", name,
+                        "item", copy.getType().getKey().getKey(), "amount", copy.getAmount()));
+            }
+            case "remove" -> {
+                if (args.length != 3) {
+                    sender.sendMessage(m.get("command.item-usage", "label", label));
+                    return;
+                }
+                ItemRewards.Entry e = items.find(args[2]);
+                boolean removed;
+                try {
+                    removed = e != null && items.remove(e.name());
+                } catch (java.io.IOException ex) {
+                    plugin.getLogger().warning("items/" + args[2] + ".yml: " + ex.getMessage());
+                    sender.sendMessage(m.get("command.item-save-failed"));
+                    return;
+                }
+                if (!removed) {
+                    sender.sendMessage(m.get("command.item-not-found", "name", args[2]));
+                    return;
+                }
+                plugin.reload();
+                sender.sendMessage(m.get("command.item-removed", "name", e.name()));
+            }
+            case "give" -> {
+                if (args.length < 3 || args.length > 4) {
+                    sender.sendMessage(m.get("command.item-usage", "label", label));
+                    return;
+                }
+                ItemRewards.Entry e = items.find(args[2]);
+                if (e == null) {
+                    sender.sendMessage(m.get("command.item-not-found", "name", args[2]));
+                    return;
+                }
+                Player target = args.length == 4 ? Bukkit.getPlayerExact(args[3])
+                        : sender instanceof Player p ? p : null;
+                if (target == null) {
+                    sender.sendMessage(m.get("command.player-not-found", "player", args.length == 4 ? args[3] : "-"));
+                    return;
+                }
+                ItemRewards.give(target, e.item());
+                sender.sendMessage(m.get("command.item-given", "name", e.name(), "player", target.getName()));
+            }
+            default -> sender.sendMessage(m.get("command.item-usage", "label", label));
+        }
+    }
+
     private boolean check(CommandSender sender, String sub) {
         if (sender.hasPermission(perm(sub))) {
             return true;
@@ -225,6 +339,31 @@ public final class OrwCommand implements TabExecutor {
             for (String s : SUBS) {
                 if (s.startsWith(prefix) && sender.hasPermission(perm(s))) {
                     out.add(s);
+                }
+            }
+            return out;
+        }
+        if ("item".equalsIgnoreCase(args[0]) && sender.hasPermission(perm("item"))) {
+            if (args.length == 2) {
+                String prefix = args[1].toLowerCase(Locale.ROOT);
+                for (String a : ITEM_ACTIONS) {
+                    if (a.startsWith(prefix)) {
+                        out.add(a);
+                    }
+                }
+            } else if (args.length == 3 && (args[1].equalsIgnoreCase("remove") || args[1].equalsIgnoreCase("give"))) {
+                String prefix = args[2].toLowerCase(Locale.ROOT);
+                for (String n : plugin.items().names()) {
+                    if (n.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                        out.add(n);
+                    }
+                }
+            } else if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
+                String prefix = args[3].toLowerCase(Locale.ROOT);
+                for (Player p : Bukkit.getOnlinePlayers()) {
+                    if (p.getName().toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                        out.add(p.getName());
+                    }
                 }
             }
             return out;

@@ -30,6 +30,7 @@ public final class OnlineReward extends JavaPlugin {
     private AfkTracker afk;
     private DailyStore store;
     private RewardService rewards;
+    private clre20.onlineReward.reward.ItemRewards items;
     private UpdateChecker updateChecker;
     private UpdateNotifier updateNotifier;
 
@@ -48,6 +49,8 @@ public final class OnlineReward extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             afk.track(p);
         }
+        items = new clre20.onlineReward.reward.ItemRewards(this);
+        loadItems();
         rewards = new RewardService(this, afk, store, VaultMoney.create());
         updateChecker = new UpdateChecker(getDescription().getVersion(), network);
         updateNotifier = new UpdateNotifier(this);
@@ -107,6 +110,7 @@ public final class OnlineReward extends JavaPlugin {
     /** /orw reload：重新讀取並補齊 config.yml 與 messages.yml。 */
     public void reload() {
         loadFiles();
+        loadItems();
         if (rewards != null) {
             rewards.onReload();
             logRewardSummary();
@@ -123,10 +127,21 @@ public final class OnlineReward extends JavaPlugin {
         getLogger().info(messages.console("console.started",
                 "interval", formatDuration(cfg.intervalMillis),
                 "amount", cfg.amount > 0 ? money.format(cfg.amount) : "0",
-                "commands", cfg.commands.size()));
-        if (!cfg.hasReward()) {
+                "commands", cfg.commands.size(), "items", items.size()));
+        if (!cfg.hasReward() && !items.any()) {
             getLogger().warning(messages.console("console.no-reward"));
         }
+    }
+
+    /** 載入物品獎勵（config 的 reward.items 與 items/ 資料夾），讀不到的在後台提示。 */
+    private void loadItems() {
+        for (String bad : items.load(config.items)) {
+            getLogger().warning(messages.console("console.item-invalid", "item", bad));
+        }
+    }
+
+    public clre20.onlineReward.reward.ItemRewards items() {
+        return items;
     }
 
     private void loadFiles() {

@@ -14,6 +14,10 @@
   - 每次發放時以後台身分執行你設定的指令，可用 `{player}`、`{uuid}`、`{world}`
   - 可以「5 元再加 1 鐵錠」，也可以把金額設 0「只給 1 鑽石」
   - 人多時分散到幾個 tick 執行，不會一次卡住伺服器
+- **物品獎勵**（保留完整 NBT／元件）
+  - 手拿物品輸入 `/orw item add <名稱>`，附魔、自訂名稱、Lore 等全部保留，存到 `items/` 資料夾（可用子資料夾分類，例如 `vip/劍`）
+  - 也可以在 config.yml 的 `reward.items` 用 /give 格式寫，例如 `diamond_sword[enchantments={sharpness:5}] 1`
+  - 背包放不下的掉在玩家腳下，只有他自己撿得起來
 - **掛機判定**（只算真的在玩）
   - 一段時間（預設 5 分鐘）沒有真的在玩就不發，並簡短提示玩家
   - 算在玩：按鍵（走、跳、蹲、衝刺）、點背包或容器裡的物品、聊天
@@ -35,6 +39,9 @@
 |---|---|---|---|---|
 | `/orw`、`/orw help` | 顯示有權限的指令 | 玩家／後台 | `onlinereward.help` | 所有人 |
 | `/orw status [玩家]` | 下次發放時間、自己或指定玩家狀態（在線、世界、掛機、今日領取、領取資格） | 玩家／後台 | `onlinereward.status`（查他人需 `onlinereward.status.others`） | 所有人（查他人 OP） |
+| `/orw item add <名稱> [數量]` | 把主手物品加入物品獎勵（完整 NBT） | 玩家 | `onlinereward.item` | OP |
+| `/orw item remove <名稱>`、`/orw item list` | 移除、列出物品獎勵 | 玩家／後台 | `onlinereward.item` | OP |
+| `/orw item give <名稱> [玩家]` | 直接給一份物品獎勵（測試用，不計入每日次數） | 玩家／後台 | `onlinereward.item` | OP |
 | `/orw version` | 顯示版本並檢查更新 | 玩家／後台 | `onlinereward.version` | OP |
 | `/orw reload` | 重新載入並補齊 config.yml、messages.yml | 玩家／後台 | `onlinereward.reload` | OP |
 | — | 可以領取在線獎勵 | — | `onlinereward.receive` | 所有人 |
