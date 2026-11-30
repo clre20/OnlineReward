@@ -1,15 +1,6 @@
 package clre20.onlineReward.update;
 
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 檢查 GitHub 最新正式 Release（/releases/latest 不含草稿與預覽版）。
@@ -29,15 +20,13 @@ public final class UpdateChecker {
     private static final long FAIL_CACHE_MS = 60_000L;
 
     private final String current;
-    private final ExecutorService executor;
 
     private Result cached;
     private long cachedUntil;
     private CompletableFuture<Result> inFlight;
 
-    public UpdateChecker(String current, ExecutorService executor) {
+    public UpdateChecker(String current) {
         this.current = current;
-        this.executor = executor;
     }
 
     /** 回傳結果（快取有效時直接用快取）。完成回呼在網路執行緒上，呼叫端要自己切回主執行緒。 */

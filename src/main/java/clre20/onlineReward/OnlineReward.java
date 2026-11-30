@@ -26,7 +26,6 @@ public final class OnlineReward extends JavaPlugin {
     private volatile PluginConfig config;
     private volatile Messages messages;
     private ExecutorService io;
-    private ExecutorService network;
     private AfkTracker afk;
     private DailyStore store;
     private RewardService rewards;
@@ -39,7 +38,6 @@ public final class OnlineReward extends JavaPlugin {
         loadFiles();
 
         io = Executors.newSingleThreadExecutor(named("OnlineReward-IO"));
-        network = Executors.newSingleThreadExecutor(named("OnlineReward-Update"));
 
         File daily = new File(getDataFolder(), "data/daily.yml");
         File legacy = new File(getDataFolder(), "data.yml");
@@ -60,7 +58,7 @@ public final class OnlineReward extends JavaPlugin {
         items = new clre20.onlineReward.reward.ItemRewards(this);
         loadItems();
         rewards = new RewardService(this, afk, store, VaultMoney.create());
-        updateChecker = new UpdateChecker(getDescription().getVersion(), network);
+        updateChecker = new UpdateChecker(getDescription().getVersion());
         updateNotifier = new UpdateNotifier(this);
 
         getServer().getPluginManager().registerEvents(updateNotifier, this);
@@ -106,9 +104,6 @@ public final class OnlineReward extends JavaPlugin {
         }
         if (store != null) {
             store.saveNow();
-        }
-        if (network != null) {
-            network.shutdownNow();
         }
         if (afk != null) {
             afk.clear();
