@@ -162,7 +162,7 @@ public final class OrwCommand implements TabExecutor {
 
         if (online && target != null) {
             sender.sendMessage(m.get("command.status-player-online",
-                    "status", Messages.color("&a在線")));
+                    "status", m.get("command.status-online")));
             sender.sendMessage(m.get("command.status-player-world",
                     "world", target.getWorld().getName()));
 
@@ -171,7 +171,7 @@ public final class OrwCommand implements TabExecutor {
             boolean isAfk = cfg.afkEnabled && (idle >= cfg.afkMillis || patternAfk);
             if (cfg.afkEnabled) {
                 sender.sendMessage(m.get("command.status-player-afk",
-                        "afk", isAfk ? Messages.color("&c掛機中") : Messages.color("&a活躍中"),
+                        "afk", m.get(isAfk ? "command.status-afk" : "command.status-active"),
                         "idle", plugin.formatDuration(idle),
                         "threshold", plugin.formatDuration(cfg.afkMillis)));
                 // 數值只給管理員看（避免掛機的人用來調整機關）
@@ -217,7 +217,7 @@ public final class OrwCommand implements TabExecutor {
             sender.sendMessage(m.get("command.status-player-eligible", "eligible", eligibleText));
         } else {
             sender.sendMessage(m.get("command.status-player-online",
-                    "status", Messages.color("&7離線")));
+                    "status", m.get("command.status-offline")));
             if (cfg.dailyMaxTimes > 0) {
                 sender.sendMessage(m.get("command.status-player-times-limit",
                         "count", today, "limit", cfg.dailyMaxTimes));

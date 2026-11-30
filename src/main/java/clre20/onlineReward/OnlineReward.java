@@ -78,7 +78,9 @@ public final class OnlineReward extends JavaPlugin {
         });
 
         if (getServer().getPluginManager().isPluginEnabled("HttpHub") && clre20.httpHub.api.HttpHubAPI.isAvailable()) {
-            clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/OnlineReward", getPluginMeta().getVersion(), "onlinereward.version", null);
+            if (config.checkOnStartup) {
+                clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/OnlineReward", getPluginMeta().getVersion(), "onlinereward.version", null);
+            }
         } else if (config.checkOnStartup) {
             updateChecker.check().thenAccept(r -> {
                 if (isEnabled()) {
