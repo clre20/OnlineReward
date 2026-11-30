@@ -1,11 +1,10 @@
 # OnlineReward
 
-定時給真的在玩的線上玩家發獎勵的輕量插件。每隔固定時間，全服同時發放一次，可以發錢、執行指令（給物品等），或兩者都給；掛機的玩家領不到，還可以設定每日次數上限與不發放的世界。
-
+定時給真的在玩的線上玩家發獎勵的輕量插件。每隔固定時間，全服同時發放一次，可以發錢、給物品、執行指令，或一起給；掛機的玩家領不到，還可以設定每日次數上限與不發放的世界。
 
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
 
-## 功能
+## 功能特性
 
 - **定時發放**
   - 全服同一時間發放，預設每 10 分鐘 5 元，間隔與金額都可在 config.yml 修改
@@ -20,15 +19,15 @@
   - 背包放不下的掉在玩家腳下，只有他自己撿得起來
 - **掛機判定**（只算真的在玩）
   - 一段時間（預設 5 分鐘）沒有真的在玩就不發，並簡短提示玩家
-  - 算在玩：按鍵（走、跳、蹲、衝刺）、點背包或容器裡的物品、聊天
-  - 不算：被水流沖、墜落、被推、騎乘、空中揮手、點方塊或實體、打指令，掛機池與墜落機關無效
+  - 算在玩：按鍵（走、跳、蹲、衝刺）、點背包或容器裡的物品、聊天（可關閉）
+  - 不算：被水流沖、墜落、被推、騎乘、空中揮手、點方塊或實體；打指令預設不算（可在 `afk.count-commands` 開啟）；掛機池與墜落機關無效
   - 可選擇只轉視角也算；就算開啟，在水裡、墜落、騎乘、剛傳送後的轉動仍然不算
   - **行為偵測**：抓「機關＋連點器」掛機（水流轉圈、氣泡柱＋虛空送回的循環，再隔一段時間點一下）。位置一直重複或大多在被動移動，而且動作單調、規律時，這段時間的動作不算在玩；原地建築、游泳趕路的人不會被誤判。門檻可在 `afk.pattern-detection` 調整，管理員用 `/orw status <玩家>` 可以看到每位玩家的實際數值
 - **每日上限**（預設不限）
   - 以次數計算，達到上限時提示一次
   - 每天 00:00（伺服器時區）重置，重啟後保留當天紀錄
 - **不發放的世界**：世界名稱不分大小寫
-- **經濟**：透過 Vault，支援 TheosisEconomy 等任何 Vault 經濟插件；金額顯示格式由經濟插件決定。只用指令獎勵時不需要 Vault
+- **經濟**：透過 Vault，支援 TheosisEconomy 等任何 Vault 經濟插件；金額顯示格式由經濟插件決定。只用指令或物品獎勵時不需要 Vault
 - **基岩版**：Geyser 玩家照常領取
 - **自訂文字**：所有訊息都在 messages.yml，支援 `&` 顏色碼與 `&#RRGGBB`
 - **自動補齊設定**：啟動與重載時補上缺少的項目，保留你的值與註解；格式壞掉時備份並暫用預設值
@@ -36,28 +35,21 @@
 
 ## 指令與權限
 
-| 指令 | 說明 | 執行者 | 權限 | 預設 |
+完整指令為 `/onlinereward`，別名 `/orw`。
+
+| 指令 | 說明 | 執行端 | 權限節點 | 預設 |
 |---|---|---|---|---|
 | `/orw`、`/orw help` | 顯示有權限的指令 | 玩家／後台 | `onlinereward.help` | 所有人 |
-| `/orw status [玩家]` | 下次發放時間、自己或指定玩家狀態（在線、世界、掛機、今日領取、領取資格） | 玩家／後台 | `onlinereward.status`（查他人需 `onlinereward.status.others`） | 所有人（查他人 OP） |
+| `/orw status [玩家]` | 下次發放時間、自己或指定玩家狀態（在線、世界、掛機、行為偵測、今日領取、領取資格） | 玩家／後台 | `onlinereward.status`（查他人需 `onlinereward.status.others`） | 所有人（查他人 OP） |
 | `/orw item add <名稱> [數量]` | 把主手物品加入物品獎勵（完整 NBT） | 玩家 | `onlinereward.item` | OP |
 | `/orw item remove <名稱>`、`/orw item list` | 移除、列出物品獎勵 | 玩家／後台 | `onlinereward.item` | OP |
 | `/orw item give <名稱> [玩家]` | 直接給一份物品獎勵（測試用，不計入每日次數） | 玩家／後台 | `onlinereward.item` | OP |
 | `/orw version` | 顯示版本並檢查更新 | 玩家／後台 | `onlinereward.version` | OP |
 | `/orw reload` | 重新載入並補齊 config.yml、messages.yml | 玩家／後台 | `onlinereward.reload` | OP |
 | — | 可以領取在線獎勵 | — | `onlinereward.receive` | 所有人 |
-| — | 查詢其他玩家的在線獎勵狀態 | — | `onlinereward.status.others` | OP |
 | — | 以上全部 | — | `onlinereward.admin` | OP |
 
-> 完整指令為 `/onlinereward`，別名 `/orw`。
 > 有 `onlinereward.version` 的玩家在有新版本時，登入 3 秒後會收到提醒。
-
-## 更新紀錄
-
-### v1.1.2
-* **發放日誌顯示獲獎玩家**：後台發放日誌新增標示獲獎玩家名單（例如：`已發放在線獎勵給 1 位玩家（CoralRose298070）`）。
-* **支援查詢玩家狀態**：`/orw status [玩家]` 可查詢特定玩家的詳細在線獎勵狀態（在線狀態、所在世界、掛機閒置時間與門檻、今日領取次數與上限、下次發放資格判定）。
-* **新增權限節點**：新增 `onlinereward.status.others`（預設 OP），用於控制查詢其他玩家狀態的權限。
 
 ## 安裝
 
@@ -65,7 +57,7 @@
 2. 把 `OnlineReward-x.y.z.jar` 放進 `plugins/`
 3. 重啟伺服器，視需要修改 `plugins/OnlineReward/config.yml` 後輸入 `/orw reload`
 
-支援 Paper 1.21.x ～ 26.x（26.x 需要 Java 25），Java 21 以上。
+支援 Paper 1.21.x ～ 26.x（Java 21 以上，26.x 需要 Java 25）。
 
 ## 設定範例
 
@@ -98,53 +90,136 @@ lp group default permission set onlinereward.receive true
 lp group bot permission set onlinereward.receive false
 ```
 
+## 設定檔
+
+| 項目 | 說明 |
+|---|---|
+| `reward.interval-minutes` | 發放間隔（分鐘） |
+| `reward.amount` | 每次用 Vault 發的金額；`0` 不發錢 |
+| `reward.commands` | 每次發放時執行的指令 |
+| `reward.items` | 每次發放時給的物品（/give 格式） |
+| `reward.commands-per-tick` | 每 tick 最多執行幾條獎勵指令 |
+| `reward.daily-max-times` | 每人每日最多領幾次（`0` 不限） |
+| `reward.disabled-worlds` | 不發放的世界 |
+| `reward.log-payout` | 每次發放時在後台記錄 |
+| `afk.enabled`、`afk.minutes` | 掛機判定開關、幾分鐘沒在玩算掛機 |
+| `afk.count-looking`、`afk.count-chat`、`afk.count-commands` | 轉視角、聊天、打指令算不算在玩 |
+| `afk.notify-player` | 掛機沒領到時是否提示玩家 |
+| `afk.pattern-detection.*` | 行為偵測的開關與門檻 |
+| `update-checker.check-on-startup`、`update-checker.notify-on-join` | 版本檢查 |
+
+更新紀錄請見 [GitHub Releases](https://github.com/clre20/OnlineReward/releases)。
+
 ---
 
-# OnlineReward (English)
+# OnlineReward
 
+A lightweight plugin that rewards players who are actually playing, on a fixed schedule. Everyone online is paid at the same time: money, items, commands, or any mix; AFK players are skipped, and you can set a daily cap and worlds without rewards.
 
-> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and operator login alerts are handled centrally by HttpHub via virtual threads, preventing redundant background connections.
-
-A lightweight plugin that rewards players who are actually playing, on a fixed schedule. Pay money, run commands (e.g. give items), or both; AFK players are skipped, and you can set a daily cap and excluded worlds.
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
-- **Scheduled payout**: everyone online at the same time, default 5 every 10 minutes, both configurable; wall-clock based so lag does not delay payouts
-- **Command rewards**: run console commands each payout with `{player}`, `{uuid}`, `{world}`; e.g. 5 money plus 1 iron ingot, or set amount to 0 and give only a diamond. Spread over ticks when many players are online
-- **AFK detection** (real play only): key presses (move, jump, sneak, sprint), clicking items in inventories and chat count; being carried by water, falling, being pushed, riding, swinging at air, clicking blocks or entities and commands do not. Camera-only activity can be enabled, but still never counts in water, while falling, riding or right after a teleport
-- **Daily cap** (off by default): number of payouts per day, notifies once, resets at 00:00 server time, survives restarts
-- **Excluded worlds**: case-insensitive
-- **Economy**: any Vault economy (e.g. TheosisEconomy); amounts formatted by the economy plugin. Vault is not needed for command-only rewards
+- **Scheduled payout**
+  - Everyone is paid at the same time, 5 money every 10 minutes by default; interval and amount are set in config.yml
+  - Based on real time, so lag doesn't delay payouts
+- **Command rewards**
+  - Console commands run on every payout, with `{player}`, `{uuid}` and `{world}`
+  - "5 money plus 1 iron ingot", or set the amount to 0 to "only give 1 diamond"
+  - Spread over several ticks when many players are online, so the server never stalls at once
+- **Item rewards** (full NBT / components kept)
+  - Hold an item and run `/orw item add <name>`; enchantments, custom names, lore and everything else are kept, saved to the `items/` folder (sub-folders work, e.g. `vip/sword`)
+  - Or write them in /give format under `reward.items` in config.yml, e.g. `diamond_sword[enchantments={sharpness:5}] 1`
+  - Items that don't fit drop at the player's feet, and only that player can pick them up
+- **AFK detection** (real play only)
+  - No payout (with a short notice) after a while without real play (5 minutes by default)
+  - Counts as playing: key presses (move, jump, sneak, sprint), clicking items in inventories or containers, chat (can be turned off)
+  - Doesn't count: being carried by water, falling, being pushed, riding, swinging at air, clicking blocks or entities; commands don't count by default (`afk.count-commands`); AFK pools and fall machines don't work
+  - Camera movement alone can be made to count; even then, turning in water, while falling, riding or right after a teleport doesn't count
+  - **Pattern detection**: catches "machine + auto-clicker" AFK setups (water loops, bubble column + void return cycles, with a click every so often). When the position keeps repeating or is mostly passive movement, and the actions are monotonous and regular, those actions don't count; people building in place or swimming somewhere aren't flagged. Thresholds are under `afk.pattern-detection`, and admins can see each player's actual values with `/orw status <player>`
+- **Daily cap** (no limit by default)
+  - Counted in payouts; players are told once when they hit it
+  - Resets at 00:00 (server time zone) and survives restarts
+- **Worlds without rewards**: world names are case-insensitive
+- **Economy**: through Vault, any Vault economy such as TheosisEconomy; the economy plugin formats the amount. Vault isn't needed for command- or item-only rewards
 - **Bedrock**: Geyser players are paid as usual
-- **Editable text**: every message in messages.yml, `&` colors and `&#RRGGBB`
-- **Auto-filled config**: missing keys added on start and reload, keeping your values and comments; broken files are backed up and defaults used
-- **Update check**: async check of GitHub Releases on start, admins notified 3 seconds after join; cached 10 minutes, no polling
+- **Editable text**: every message is in messages.yml, with `&` colors and `&#RRGGBB`
+- **Auto-filled config**: missing keys are added on start and reload, keeping your values and comments; broken files are backed up and defaults are used for now
+- **Update check**: GitHub Releases is checked in the background on start and admins are reminded 3 seconds after joining; cached 10 minutes, no polling
 
 ## Commands & Permissions
 
-| Command | Description | Executor | Permission | Default |
+Full command `/onlinereward`, alias `/orw`.
+
+| Command | Description | Executor | Permission Node | Default |
 |---|---|---|---|---|
-| `/orw`, `/orw help` | List permitted commands | Player / Console | `onlinereward.help` | Everyone |
-| `/orw status [player]` | Next payout, self or specified player status (online, world, AFK, today's count, eligibility) | Player / Console | `onlinereward.status` (others require `onlinereward.status.others`) | Everyone (others OP) |
-| `/orw version` | Show version and check for updates | Player / Console | `onlinereward.version` | OP |
-| `/orw reload` | Reload and fill config.yml, messages.yml | Player / Console | `onlinereward.reload` | OP |
+| `/orw`, `/orw help` | List the commands you can use | Player / Console | `onlinereward.help` | Everyone |
+| `/orw status [player]` | Next payout and your or a player's status (online, world, AFK, pattern detection, today's count, eligibility) | Player / Console | `onlinereward.status` (others need `onlinereward.status.others`) | Everyone (others: OP) |
+| `/orw item add <name> [amount]` | Add the item in your main hand as an item reward (full NBT) | Player | `onlinereward.item` | OP |
+| `/orw item remove <name>`, `/orw item list` | Remove / list item rewards | Player / Console | `onlinereward.item` | OP |
+| `/orw item give <name> [player]` | Give one item reward directly (for testing, not counted toward the daily cap) | Player / Console | `onlinereward.item` | OP |
+| `/orw version` | Show the version and check for updates | Player / Console | `onlinereward.version` | OP |
+| `/orw reload` | Reload and fill in config.yml and messages.yml | Player / Console | `onlinereward.reload` | OP |
 | — | Can receive the reward | — | `onlinereward.receive` | Everyone |
-| — | Query other players' reward status | — | `onlinereward.status.others` | OP |
 | — | All of the above | — | `onlinereward.admin` | OP |
 
-> Full command is `/onlinereward`, alias `/orw`.
+> Players with `onlinereward.version` get a notice 3 seconds after joining when a new version is out.
 
 ## Installation
 
-1. To pay money, install Vault and a Vault economy plugin
-2. Drop `OnlineReward-x.y.z.jar` into `plugins/`
-3. Restart, edit `config.yml` if needed, then `/orw reload`
+1. To pay money, install [Vault](https://www.spigotmc.org/resources/vault.34315/) and a Vault economy plugin (e.g. TheosisEconomy)
+2. Put `OnlineReward-x.y.z.jar` into `plugins/`
+3. Restart the server, edit `plugins/OnlineReward/config.yml` if needed, then run `/orw reload`
 
-Supports Paper 1.21.x – 26.x (26.x requires Java 25), Java 21+.
+Supports Paper 1.21.x – 26.x (Java 21+; 26.x needs Java 25).
 
-## Changelog
+## Config Examples
 
-### v1.1.2
-* **Show Recipient Names in Payout Logs**: The console payout log now includes recipient player names (e.g. `已發放在線獎勵給 1 位玩家（CoralRose298070）`).
-* **Player Status Query Command**: `/orw status [player]` allows checking a specific player's reward status (online state, world, AFK idle time vs threshold, daily count vs limit, next payout eligibility).
-* **New Permission Node**: Added `onlinereward.status.others` (default OP) for checking other players' status.
+### 1. 5 money plus 1 iron ingot
+
+```yaml
+reward:
+  amount: 5
+  commands:
+    - "minecraft:give {player} minecraft:iron_ingot 1"
+```
+
+### 2. Only 1 diamond, no money
+
+```yaml
+reward:
+  amount: 0
+  commands:
+    - "minecraft:give {player} minecraft:diamond 1"
+```
+
+With command-only rewards players see `reward.received-commands` from messages.yml; change it to the actual reward, e.g. `"{prefix}&aOnline reward &bDiamond x1"`.
+
+### 3. Exclude some players
+
+Remove `onlinereward.receive` from those players or groups with your permission plugin:
+
+```bash
+lp group default permission set onlinereward.receive true
+lp group bot permission set onlinereward.receive false
+```
+
+## Configuration
+
+| Option | Description |
+|---|---|
+| `reward.interval-minutes` | Payout interval (minutes) |
+| `reward.amount` | Vault money per payout; `0` pays no money |
+| `reward.commands` | Commands run on every payout |
+| `reward.items` | Items given on every payout (/give format) |
+| `reward.commands-per-tick` | Max reward commands per tick |
+| `reward.daily-max-times` | Max payouts per player per day (`0` = no limit) |
+| `reward.disabled-worlds` | Worlds without rewards |
+| `reward.log-payout` | Log every payout in the console |
+| `afk.enabled`, `afk.minutes` | AFK detection on/off, minutes without play that count as AFK |
+| `afk.count-looking`, `afk.count-chat`, `afk.count-commands` | Whether camera movement, chat and commands count as playing |
+| `afk.notify-player` | Tell players when AFK costs them a payout |
+| `afk.pattern-detection.*` | Pattern detection on/off and thresholds |
+| `update-checker.check-on-startup`, `update-checker.notify-on-join` | Update checks |
+
+See [GitHub Releases](https://github.com/clre20/OnlineReward/releases) for the changelog.
