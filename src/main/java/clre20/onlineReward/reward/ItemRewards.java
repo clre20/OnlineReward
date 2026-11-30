@@ -168,10 +168,18 @@ public final class ItemRewards {
         }
     }
 
+    /** 數量超過一疊上限時（例如 diamond 128）先拆成多疊，再放進背包或掉在腳下。 */
     public static void give(Player player, ItemStack item) {
-        for (ItemStack rest : player.getInventory().addItem(item.clone()).values()) {
-            Item drop = player.getWorld().dropItem(player.getLocation(), rest);
-            drop.setOwner(player.getUniqueId());
+        int max = Math.max(1, item.getMaxStackSize());
+        int left = item.getAmount();
+        while (left > 0) {
+            ItemStack part = item.clone();
+            part.setAmount(Math.min(max, left));
+            left -= part.getAmount();
+            for (ItemStack rest : player.getInventory().addItem(part).values()) {
+                Item drop = player.getWorld().dropItem(player.getLocation(), rest);
+                drop.setOwner(player.getUniqueId());
+            }
         }
     }
 
