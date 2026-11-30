@@ -35,6 +35,7 @@ public final class OnlineReward extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.onlineReward.config.ConsoleText.init(this);
         loadFiles();
 
         io = Executors.newSingleThreadExecutor(named("OnlineReward-IO"));
@@ -44,7 +45,7 @@ public final class OnlineReward extends JavaPlugin {
         if (legacy.isFile() && !daily.exists()) {
             daily.getParentFile().mkdirs();
             if (!legacy.renameTo(daily)) {
-                getLogger().warning("Cannot move data.yml to data/daily.yml");
+                getLogger().warning(clre20.onlineReward.config.ConsoleText.t("data-move-failed"));
             }
         }
         store = new DailyStore(daily.exists() || !legacy.isFile() ? daily : legacy, getLogger());
@@ -157,11 +158,12 @@ public final class OnlineReward extends JavaPlugin {
             try {
                 YamlFiles.writeAtomic(new File(getDataFolder(), "config.yml"), c.config().saveToString());
             } catch (java.io.IOException e) {
-                getLogger().warning("Cannot write config.yml: " + e.getMessage());
+                getLogger().warning(clre20.onlineReward.config.ConsoleText.t("yaml-save-failed", "file", "config.yml", "reason", e.getMessage()));
             }
         }
         PluginConfig newConfig = new PluginConfig(c.config());
         YamlFiles.Result m = YamlFiles.load(this, "messages.yml", "messages-version");
+        clre20.onlineReward.config.ConsoleText.bind(m.config());
         Messages newMessages = new Messages(m.config(), m.defaults(), newConfig.prefix);
         config = newConfig;
         messages = newMessages;

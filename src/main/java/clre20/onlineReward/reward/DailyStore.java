@@ -43,7 +43,7 @@ public final class DailyStore {
         try {
             yaml.loadFromString(Files.readString(file.toPath(), StandardCharsets.UTF_8));
         } catch (Exception e) {
-            logger.warning("data.yml is broken and will be reset (" + e.getClass().getSimpleName() + ")");
+            logger.warning(clre20.onlineReward.config.ConsoleText.t("daily-broken", "file", file.getName(), "reason", e.getClass().getSimpleName()));
             dirty = true;
             return;
         }
@@ -140,7 +140,7 @@ public final class DailyStore {
                 Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            logger.warning("Cannot save " + file.getName() + ": " + e.getMessage());
+            logger.warning(clre20.onlineReward.config.ConsoleText.t("yaml-save-failed", "file", file.getName(), "reason", e.getMessage()));
             // 寫入失敗：重新標記為髒資料，下次存檔時再寫
             dirty = true;
         }

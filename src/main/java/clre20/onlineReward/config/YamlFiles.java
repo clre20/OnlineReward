@@ -38,7 +38,7 @@ public final class YamlFiles {
                 plugin.getDataFolder().mkdirs();
                 writeAtomic(file, defaults.saveToString());
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Cannot create " + name, e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-create-failed", "file", name), e);
             }
             return new Result(defaults, defaults, false);
         }
@@ -54,8 +54,8 @@ public final class YamlFiles {
             } catch (IOException ignored) {
                 // 備份失敗也不覆蓋原檔
             }
-            plugin.getLogger().warning(name + " format error, using defaults. Backup: " + broken.getName()
-                    + " (" + firstLine(e.getMessage()) + ")");
+            plugin.getLogger().warning(ConsoleText.t("yaml-broken", "file", name, "backup", broken.getName(),
+                    "reason", firstLine(e.getMessage())));
             return new Result(defaults, defaults, false);
         }
 
@@ -88,7 +88,7 @@ public final class YamlFiles {
                     StandardCopyOption.REPLACE_EXISTING);
             writeAtomic(file, merged.saveToString());
         } catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, "Cannot write " + name, e);
+            plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", name, "reason", e.getMessage()), e);
         }
         return new Result(merged, defaults, true);
     }
@@ -134,7 +134,7 @@ public final class YamlFiles {
                 yaml.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().log(Level.SEVERE, "Bundled " + name + " is broken", e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", name), e);
         }
         return yaml;
     }
