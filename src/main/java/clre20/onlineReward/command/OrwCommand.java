@@ -134,8 +134,9 @@ public final class OrwCommand implements TabExecutor {
                     target = op.getPlayer();
                 }
             } catch (IllegalArgumentException e) {
-                OfflinePlayer op = Bukkit.getOfflinePlayer(targetName);
-                if (op.hasPlayedBefore() || op.isOnline()) {
+                // 只查本地快取：沒進過伺服器的名字直接回 null，不會在主執行緒向 Mojang 連線查詢
+                OfflinePlayer op = Bukkit.getOfflinePlayerIfCached(targetName);
+                if (op != null && (op.hasPlayedBefore() || op.isOnline())) {
                     targetId = op.getUniqueId();
                     if (op.getName() != null) {
                         resolvedName = op.getName();
