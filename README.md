@@ -16,6 +16,7 @@
 - **物品獎勵**（保留完整 NBT／元件）
   - 手拿物品輸入 `/orw item add <名稱>`，附魔、自訂名稱、Lore 等全部保留，存到 `items/` 資料夾（可用子資料夾分類，例如 `vip/劍`）
   - 也可以在 config.yml 的 `reward.items` 用 /give 格式寫，例如 `diamond_sword[enchantments={sharpness:5}] 1`
+  - 數量超過一疊上限（例如 128 顆鑽石）會自動拆成多疊再發放
   - 背包放不下的掉在玩家腳下，只有他自己撿得起來
 - **掛機判定**（只算真的在玩）
   - 一段時間（預設 5 分鐘）沒有真的在玩就不發，並簡短提示玩家
@@ -130,6 +131,7 @@ A lightweight plugin that rewards players who are actually playing, on a fixed s
 - **Item rewards** (full NBT / components kept)
   - Hold an item and run `/orw item add <name>`; enchantments, custom names, lore and everything else are kept, saved to the `items/` folder (sub-folders work, e.g. `vip/sword`)
   - Or write them in /give format under `reward.items` in config.yml, e.g. `diamond_sword[enchantments={sharpness:5}] 1`
+  - Amounts larger than one stack (for example 128 diamonds) are split into several stacks before giving
   - Items that don't fit drop at the player's feet, and only that player can pick them up
 - **AFK detection** (real play only)
   - No payout (with a short notice) after a while without real play (5 minutes by default)
