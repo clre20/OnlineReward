@@ -4,7 +4,8 @@ import clre20.onlineReward.command.OrwCommand;
 import clre20.onlineReward.config.Messages;
 import clre20.onlineReward.config.PluginConfig;
 import clre20.onlineReward.config.YamlFiles;
-import clre20.onlineReward.listener.AfkTracker;
+import clre20.onlineReward.afk.AfkTracker;
+import clre20.onlineReward.afk.Challenge;
 import clre20.onlineReward.reward.DailyStore;
 import clre20.onlineReward.reward.Money;
 import clre20.onlineReward.reward.VaultMoney;
@@ -13,7 +14,6 @@ import clre20.onlineReward.update.UpdateChecker;
 import clre20.onlineReward.update.UpdateNotifier;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -27,6 +27,7 @@ public final class OnlineReward extends JavaPlugin {
     private volatile Messages messages;
     private ExecutorService io;
     private AfkTracker afk;
+    private Challenge challenge;
     private DailyStore store;
     private RewardService rewards;
     private clre20.onlineReward.reward.ItemRewards items;
@@ -51,11 +52,34 @@ public final class OnlineReward extends JavaPlugin {
         store = new DailyStore(daily.exists() || !legacy.isFile() ? daily : legacy, getLogger());
         store.load();
 
-        afk = new AfkTracker(this);
+        afk = new AfkTracker(this, () -> config.trackerSettings());
         afk.register();
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            afk.track(p);
-        }
+        challenge = new Challenge(this, afk, new Challenge.Texts() {
+            @Override
+            public void prompt(org.bukkit.entity.Player player, Challenge.Type type, int seconds) {
+                Messages m = messages;
+                String action = m.get("challenge." + type.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+                player.sendMessage(m.get("challenge.chat", "action", action, "seconds", seconds));
+                player.showTitle(net.kyori.adventure.title.Title.title(
+                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                .deserialize(m.get("challenge.title", "seconds", seconds)),
+                        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                                .deserialize(action),
+                        net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(250),
+                                java.time.Duration.ofSeconds(Math.min(seconds, 10)), java.time.Duration.ofMillis(500))));
+            }
+
+            @Override
+            public void passed(org.bukkit.entity.Player player) {
+                player.sendMessage(messages.get("challenge.passed"));
+            }
+
+            @Override
+            public void failed(org.bukkit.entity.Player player) {
+                player.sendMessage(messages.get("challenge.failed"));
+            }
+        });
+        challenge.register();
         items = new clre20.onlineReward.reward.ItemRewards(this);
         loadItems();
         rewards = new RewardService(this, afk, store, VaultMoney.create());
@@ -107,6 +131,9 @@ public final class OnlineReward extends JavaPlugin {
         }
         if (store != null) {
             store.saveNow();
+        }
+        if (challenge != null) {
+            challenge.clear();
         }
         if (afk != null) {
             afk.clear();
@@ -232,6 +259,10 @@ public final class OnlineReward extends JavaPlugin {
 
     public ExecutorService io() {
         return io;
+    }
+
+    public Challenge challenge() {
+        return challenge;
     }
 
     public AfkTracker afk() {

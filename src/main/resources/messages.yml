@@ -1,4 +1,4 @@
-messages-version: 5
+messages-version: 6
 
 # 發放
 reward:
@@ -7,6 +7,17 @@ reward:
   received-commands: "{prefix}&a你收到了在線獎勵"
   afk: "{prefix}&7你在掛機，這次沒有拿到在線獎勵"
   daily-limit: "{prefix}&7今天的在線獎勵已達上限"   # 當天只提示一次；可用 {limit}
+
+# 抽查（行為偵測可疑時，先要求做一個隨機動作；通過就補發這一次）
+challenge:
+  title: "&e抽查"
+  chat: "{prefix}&e抽查：請在 &f{seconds} &e秒內{action}&e，通過就能領到這次的在線獎勵。"
+  sneak: "&f蹲下兩次"
+  jump: "&f跳兩下"
+  look-up: "&f抬頭看天空"
+  look-down: "&f低頭看腳下"
+  passed: "{prefix}&a抽查通過，謝謝配合！"
+  failed: "{prefix}&c抽查逾時。"
 
 # 指令
 command:
@@ -42,7 +53,11 @@ command:
   status-player-afk: "{prefix}&7掛機狀態：{afk} &7(閒置 &e{idle}&7 / 門檻 &e{threshold}&7)"
   status-player-afk-disabled: "{prefix}&7掛機狀態：&7已停用掛機判定"
   # 行為偵測（只有管理員查詢他人時會看到數值）
-  status-player-pattern: "{prefix}&7行為偵測：重複經過 &e{revisit}% &7被動移動 &e{passive}% &7動作種類 &e{kinds}&7（{actions} 次）規律度 &e{regularity} &7→ {result}"
+  status-player-score: "{prefix}&7可疑分數 &e{score}&7/{threshold}（位置 &e{location}% &7× 機械 &e{mechanical}%&7）→ {result}"
+  status-player-pattern-detail: "&8重複經過 {revisit}% 被動 {passive}% 傳送 {teleports} 次｜動作 {kinds} 種 {actions} 次 規律度 {regularity} 循環 {sequence}% 同步 {sync}%（{partner}）｜互動方塊 {interactions}"
+  status-player-round: "&8這一輪的掛機門檻 {window}，抽查中：{challenge}"
+  status-on: "&a是"
+  status-off: "&7否"
   status-player-pattern-collecting: "{prefix}&7行為偵測：資料收集中（上線時間還不夠）"
   status-pattern-ok: "&a正常"
   status-pattern-suspicious: "&e位置可疑，但動作正常"

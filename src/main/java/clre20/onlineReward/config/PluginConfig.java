@@ -1,5 +1,6 @@
 package clre20.onlineReward.config;
 
+import clre20.onlineReward.afk.AfkTracker;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
@@ -28,15 +29,12 @@ public final class PluginConfig {
     public final boolean logPayout;
     public final boolean afkEnabled;
     public final long afkMillis;
-    public final boolean afkCountLooking;
-    public final boolean afkCountChat;
-    public final boolean afkCountCommands;
     /** 掛機沒領到時是否提示玩家。 */
     public final boolean afkNotify;
     /** 行為偵測（afk.pattern-detection）。 */
     public final boolean patternEnabled;
-    public final int patternCellSize;
-    private final clre20.onlineReward.listener.PatternDetector.Settings patternSettings;
+    /** 掛機判定設定（與 AntiAFK 共用的算法）。 */
+    private final AfkTracker.Settings trackerSettings;
     public final boolean checkOnStartup;
     public final boolean notifyOnJoin;
 
@@ -94,17 +92,22 @@ public final class PluginConfig {
         afkMillis = debugAfk > 0
                 ? clamp(debugAfk, 1, 86_400) * 1000L
                 : clamp(c.getLong("afk.minutes", 5), 1, 1440) * 60_000L;
-        afkCountLooking = c.getBoolean("afk.count-looking", false);
-        afkCountChat = c.getBoolean("afk.count-chat", true);
-        afkCountCommands = c.getBoolean("afk.count-commands", false);
         afkNotify = c.getBoolean("afk.notify-player", true);
         patternEnabled = c.getBoolean("afk.pattern-detection.enabled", true);
-        patternCellSize = (int) clamp(c.getLong("afk.pattern-detection.cell-size", 3), 1, 16);
-        patternSettings = new clre20.onlineReward.listener.PatternDetector.Settings(
-                clamp(finite(c.getDouble("afk.pattern-detection.revisit-ratio", 0.8), 0.8), 0.1, 1.0),
-                clamp(finite(c.getDouble("afk.pattern-detection.passive-ratio", 0.8), 0.8), 0.1, 1.0),
-                (int) clamp(c.getLong("afk.pattern-detection.min-kinds", 2), 0, 20),
-                clamp(finite(c.getDouble("afk.pattern-detection.regularity", 0.15), 0.15), 0.0, 1.0));
+        trackerSettings = new AfkTracker.Settings(
+                c.getBoolean("afk.count-looking", false),
+                (float) clamp(finite(c.getDouble("afk.look-threshold", 30), 30), 1, 180),
+                c.getBoolean("afk.count-chat", true),
+                c.getBoolean("afk.count-commands", false),
+                c.getBoolean("afk.teleport-guard.enabled", true),
+                clamp(c.getLong("afk.teleport-guard.window-seconds", 5), 1, 30) * 1000L,
+                clamp(c.getLong("afk.time-jitter", 20), 0, 50) / 100.0,
+                afkEnabled && patternEnabled,
+                (int) clamp(c.getLong("afk.pattern-detection.cell-size", 3), 1, 16),
+                (int) clamp(c.getLong("afk.pattern-detection.score-threshold", 60), 1, 100),
+                (int) clamp(c.getLong("afk.pattern-detection.score-jitter", 10), 0, 50),
+                c.getBoolean("afk.challenge.enabled", true),
+                clamp(c.getLong("afk.challenge.timeout-seconds", 30), 5, 300) * 1000L);
 
         checkOnStartup = c.getBoolean("update-checker.check-on-startup", true);
         notifyOnJoin = c.getBoolean("update-checker.notify-on-join", true);
@@ -115,8 +118,8 @@ public final class PluginConfig {
         return amount > 0 || !commands.isEmpty();
     }
 
-    public clre20.onlineReward.listener.PatternDetector.Settings patternSettings() {
-        return patternSettings;
+    public AfkTracker.Settings trackerSettings() {
+        return trackerSettings;
     }
 
     public boolean worldDisabled(String worldName) {

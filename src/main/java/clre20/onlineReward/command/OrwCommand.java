@@ -167,28 +167,39 @@ public final class OrwCommand implements TabExecutor {
                     "world", target.getWorld().getName()));
 
             long idle = plugin.afk().idleMillis(targetId, now);
-            boolean patternAfk = plugin.afk().patternAfk(targetId, now);
-            boolean isAfk = cfg.afkEnabled && (idle >= cfg.afkMillis || patternAfk);
+            long window = plugin.afk().afkWindow(targetId, cfg.afkMillis);
+            boolean patternAfk = plugin.afk().patternAfk(targetId, now, cfg.afkMillis);
+            boolean isAfk = cfg.afkEnabled && (idle >= window || patternAfk);
             if (cfg.afkEnabled) {
                 sender.sendMessage(m.get("command.status-player-afk",
                         "afk", m.get(isAfk ? "command.status-afk" : "command.status-active"),
                         "idle", plugin.formatDuration(idle),
                         "threshold", plugin.formatDuration(cfg.afkMillis)));
+                boolean admin = !(sender instanceof Player) || sender.hasPermission("onlinereward.status.others")
+                        || sender.hasPermission("onlinereward.admin");
                 // 數值只給管理員看（避免掛機的人用來調整機關）
-                if (cfg.patternEnabled && (!(sender instanceof Player) || sender.hasPermission("onlinereward.status.others")
-                        || sender.hasPermission("onlinereward.admin"))) {
-                    clre20.onlineReward.listener.PatternDetector.Result r = plugin.afk().pattern(targetId, now);
+                if (cfg.patternEnabled && admin) {
+                    clre20.onlineReward.afk.PatternDetector.Result r = plugin.afk().pattern(targetId, now, cfg.afkMillis);
                     if (!r.enough()) {
                         sender.sendMessage(m.get("command.status-player-pattern-collecting"));
                     } else {
                         String result = r.afk() ? m.get("command.status-pattern-afk")
                                 : r.suspicious() ? m.get("command.status-pattern-suspicious")
                                 : m.get("command.status-pattern-ok");
-                        sender.sendMessage(m.get("command.status-player-pattern",
-                                "revisit", Math.round(r.revisit() * 100), "passive", Math.round(r.passive() * 100),
-                                "kinds", r.kinds(), "actions", r.actions(),
-                                "regularity", Double.isNaN(r.cv()) ? "-" : String.format(java.util.Locale.ROOT, "%.2f", r.cv()),
+                        Player partner = r.syncWith() == null ? null : Bukkit.getPlayer(r.syncWith());
+                        sender.sendMessage(m.get("command.status-player-score",
+                                "score", r.score(), "threshold", r.threshold(),
+                                "location", Math.round(r.location() * 100), "mechanical", Math.round(r.mechanical() * 100),
                                 "result", result));
+                        sender.sendMessage(m.get("command.status-player-pattern-detail",
+                                "revisit", Math.round(r.revisit() * 100), "passive", Math.round(r.passive() * 100),
+                                "teleports", r.teleports(), "kinds", r.kinds(), "actions", r.actions(),
+                                "regularity", Double.isNaN(r.cv()) ? "-" : String.format(java.util.Locale.ROOT, "%.2f", r.cv()),
+                                "sequence", Math.round(r.sequence() * 100), "sync", Math.round(r.sync() * 100),
+                                "partner", partner == null ? "-" : partner.getName(), "interactions", r.interactions()));
+                        sender.sendMessage(m.get("command.status-player-round",
+                                "window", plugin.formatDuration(window),
+                                "challenge", m.get(plugin.challenge().active(targetId) ? "command.status-on" : "command.status-off")));
                     }
                 }
             } else {

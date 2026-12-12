@@ -23,7 +23,12 @@
   - 算在玩：按鍵（走、跳、蹲、衝刺）、點背包或容器裡的物品、聊天（可關閉）
   - 不算：被水流沖、墜落、被推、騎乘、空中揮手、點方塊或實體；打指令預設不算（可在 `afk.count-commands` 開啟）；掛機池與墜落機關無效
   - 可選擇只轉視角也算；就算開啟，在水裡、墜落、騎乘、剛傳送後的轉動仍然不算
+  - **傳送防護**：抓「巨集定時打 `/home`、`/warp`、`/tp` 或點選單傳送」來假裝在玩。傳送前幾秒內那一串打指令、點背包、聊天都不算，剛傳送到的位置也不算新地方
   - **行為偵測**：抓「機關＋連點器」掛機（水流轉圈、氣泡柱＋虛空送回的循環，再隔一段時間點一下）。位置一直重複或大多在被動移動，而且動作單調、規律時，這段時間的動作不算在玩；原地建築、游泳趕路的人不會被誤判。門檻可在 `afk.pattern-detection` 調整，管理員用 `/orw status <玩家>` 可以看到每位玩家的實際數值
+  - **可疑分數**：多個訊號合成 0~100 分，也抓得到重複播放錄好的操作、同一個巨集同步控制多個分身；在很多不同方塊上挖、放、攻擊會降低分數
+  - **門檻浮動**：每位玩家每次發放的掛機時間與分數門檻都會隨機浮動，巨集抓不到確切的門檻
+  - **抽查**：分數可疑時先要求玩家做一個隨機動作（蹲兩下、跳兩下、抬頭、低頭），做到就補發這一次的獎勵
+  - 判定算法與 [AntiAFK](https://github.com/clre20/AntiAFK) 相同
 - **每日上限**（預設不限）
   - 以次數計算，達到上限時提示一次
   - 每天 00:00（伺服器時區）重置，重啟後保留當天紀錄
@@ -105,8 +110,12 @@ lp group bot permission set onlinereward.receive false
 | `reward.log-payout` | 每次發放時在後台記錄 |
 | `afk.enabled`、`afk.minutes` | 掛機判定開關、幾分鐘沒在玩算掛機 |
 | `afk.count-looking`、`afk.count-chat`、`afk.count-commands` | 轉視角、聊天、打指令算不算在玩 |
+| `afk.look-threshold` | 轉視角要累積轉幾度才算一次（預設 30） |
+| `afk.teleport-guard.enabled`、`afk.teleport-guard.window-seconds` | 傳送防護開關、傳送前幾秒內的動作不算（預設 5） |
 | `afk.notify-player` | 掛機沒領到時是否提示玩家 |
-| `afk.pattern-detection.*` | 行為偵測的開關與門檻 |
+| `afk.time-jitter` | 掛機時間每次隨機浮動 ±%（預設 20） |
+| `afk.pattern-detection.*` | 行為偵測開關、可疑分數門檻（預設 60）與每次浮動（預設 10） |
+| `afk.challenge.enabled`、`afk.challenge.timeout-seconds` | 抽查開關、時限（預設 30 秒） |
 | `update-checker.check-on-startup`、`update-checker.notify-on-join` | 版本檢查 |
 
 更新紀錄請見 [GitHub Releases](https://github.com/clre20/OnlineReward/releases)。
@@ -138,7 +147,12 @@ A lightweight plugin that rewards players who are actually playing, on a fixed s
   - Counts as playing: key presses (move, jump, sneak, sprint), clicking items in inventories or containers, chat (can be turned off)
   - Doesn't count: being carried by water, falling, being pushed, riding, swinging at air, clicking blocks or entities; commands don't count by default (`afk.count-commands`); AFK pools and fall machines don't work
   - Camera movement alone can be made to count; even then, turning in water, while falling, riding or right after a teleport doesn't count
+  - **Teleport guard**: catches macros that run `/home`, `/warp`, `/tp` or click teleport menus on a timer. The commands, clicks and chat right before a teleport don't count, and the place you land doesn't count as a new location
   - **Pattern detection**: catches "machine + auto-clicker" AFK setups (water loops, bubble column + void return cycles, with a click every so often). When the position keeps repeating or is mostly passive movement, and the actions are monotonous and regular, those actions don't count; people building in place or swimming somewhere aren't flagged. Thresholds are under `afk.pattern-detection`, and admins can see each player's actual values with `/orw status <player>`
+  - **Suspicion score**: several signals combine into a 0–100 score that also catches replayed recorded inputs and one macro driving several alts in sync; interacting with many different blocks lowers it
+  - **Randomized thresholds**: each player's AFK time and score threshold vary randomly at every payout, so macros can't time around them
+  - **Spot checks**: when the score is suspicious, the player is asked to do a random action (sneak twice, jump twice, look up, look down); passing pays out that round
+  - Same detection algorithm as [AntiAFK](https://github.com/clre20/AntiAFK)
 - **Daily cap** (no limit by default)
   - Counted in payouts; players are told once when they hit it
   - Resets at 00:00 (server time zone) and survives restarts
@@ -220,8 +234,12 @@ lp group bot permission set onlinereward.receive false
 | `reward.log-payout` | Log every payout in the console |
 | `afk.enabled`, `afk.minutes` | AFK detection on/off, minutes without play that count as AFK |
 | `afk.count-looking`, `afk.count-chat`, `afk.count-commands` | Whether camera movement, chat and commands count as playing |
+| `afk.look-threshold` | Degrees of camera movement per count (default 30) |
+| `afk.teleport-guard.enabled`, `afk.teleport-guard.window-seconds` | Teleport guard on/off, seconds before a teleport that don't count (default 5) |
 | `afk.notify-player` | Tell players when AFK costs them a payout |
-| `afk.pattern-detection.*` | Pattern detection on/off and thresholds |
+| `afk.time-jitter` | Random ±% applied to the AFK time at each payout (default 20) |
+| `afk.pattern-detection.*` | Pattern detection on/off, suspicion score threshold (default 60) and random offset (default 10) |
+| `afk.challenge.enabled`, `afk.challenge.timeout-seconds` | Spot checks on/off, time limit (default 30 seconds) |
 | `update-checker.check-on-startup`, `update-checker.notify-on-join` | Update checks |
 
 See [GitHub Releases](https://github.com/clre20/OnlineReward/releases) for the changelog.
